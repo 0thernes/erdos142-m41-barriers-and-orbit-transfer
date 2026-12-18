@@ -1,0 +1,184 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1in,headheight=14pt,headsep=16pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,xcolor}
+\definecolor{ink}{HTML}{145F69}
+\usepackage[colorlinks=true,urlcolor=ink,citecolor=ink,linkcolor=ink]{hyperref}
+\hypersetup{pdftitle={A fixed-length obstruction to the R21 comparison},pdfauthor={Alexander Stephen Donahue}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\N}{\mathbb N}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\title[An obstruction to the R21 comparison]{A fixed-length obstruction to the R21 comparison\\ for progression-free sets}
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington}
+\thanks{Independent Researcher, Spokane, Washington. ORCID
+\href{https://orcid.org/0009-0006-8168-9648}{0009-0006-8168-9648}. Working paper, 17 December 2026.}
+\date{17 December 2026}
+\subjclass[2020]{11B25, 05D05, 68V20}
+\keywords{Arithmetic progressions, extremal density, Roth's theorem, Lean 4}
+\begin{document}
+\begin{abstract}
+For every real $s<1/4$ and $A>0$, the extremal size of a $k$-term
+progression-free set exceeds the corresponding three-term extremum
+times $\exp(A(\log N)^s)$ for all sufficiently large $N$, simultaneously
+for all $k\ge17$. The proof combines a finite Rankin construction at
+length seventeen with the subquarter upper bounds for length three.
+This rules out a specific premise of a proposed reduction of a variant
+of Erd\H{o}s problem 142. The comparison leaves lengths four through
+sixteen undecided.
+\end{abstract}
+\maketitle
+\section{Introduction}
+Write $r_k(N)$ for the maximum cardinality of a subset of $[N]=\{1,\ldots,N\}$
+containing no arithmetic progression of length $k$ with positive integer
+difference. We take $[0]=\varnothing$. The question of the asymptotic
+order of $r_k(N)$ at fixed $k$ is Erd\H{o}s problem 142~\cite{problem}.
+The Open Math Agents reduction R21~\cite{oma} uses the premise
+\begin{equation}\tag{H2}\label{eq:h}
+ \forall k\ge4\ \exists C_k>0\ \exists N_k\ \forall N\ge N_k
+ \qquad r_k(N)\le C_k r_3(N).
+\end{equation}
+Both constants may depend on $k$. For example, $r_3(3)=2$ and
+$r_4(3)=3$ disprove the pointwise assertion $r_4(N)\le r_3(N)$.
+That computation cannot decide \eqref{eq:h}. A valid obstruction must
+keep the length fixed as the interval grows and defeat every positive
+real constant.
+
+\begin{theorem}\label{thm:main}
+For every $s\in\mathbb R$ with $s<1/4$ and every $A>0$, there is an
+integer $N_0(s,A)$ such that
+\[
+  \exp\!\big(A(\log N)^s\big) r_3(N)<r_k(N)
+  \qquad(N\ge N_0(s,A),\ k\ge17).
+\]
+All logarithms are natural.
+\end{theorem}
+
+\begin{corollary}\label{cor}
+For each $k\ge17$ and $C>0$, eventually $C r_3(N)<r_k(N)$.
+In particular, \eqref{eq:h} is false.
+\end{corollary}
+\begin{proof}
+Take $s=0$ and $A=C$. For $N$ large enough $\log N>0$ and
+$\exp(C)>C$. Apply the theorem. At $k=17$, choosing $C=C_{17}$
+would contradict \eqref{eq:h} beyond the larger of the two thresholds.
+\end{proof}
+The theorem is a consequence of the two bounds below. It provides no
+new endpoint estimate for either of them.
+
+\newpage
+\section{Preliminaries}
+We use two independently developed estimates. The first is the
+four-layer integer construction in the Erd\H{o}s 142 Atlas~\cite{atlas}.
+If $u\ge7$ is an integer, then
+\begin{equation}\label{eq:rankin}
+ 2^{u^5}\le N\le 2^{(u+1)^5}\quad\Longrightarrow\quad
+ N\le 2^{49u+30}r_{17}(N).
+\end{equation}
+The second is the subquarter estimate of \cite{r3}. For each fixed
+$t<1/4$ there exist $c_t>0$ and $M_t$ such that
+\begin{equation}\label{eq:roth}
+  r_3(N)\le N\exp\!\big(-c_t(\log N)^t\big)
+  \qquad (N\ge M_t).
+\end{equation}
+The dependence on $t$ matters. The proof fixes $t$ before $N$ grows.
+
+\begin{lemma}\label{lemma}
+For $N\ge 2^{7^5}$ and $k\ge17$ one has
+\[
+  N\le\exp\!\left(79(\log N)^{1/5}\right) r_k(N).
+\]
+\end{lemma}
+\begin{proof}
+Take the least nonnegative integer $b$ with $2^{b^5}>N$. Then $b\ge8$,
+and $u=b-1$ satisfies both interval bounds in \eqref{eq:rankin}.
+Put $L=\log N$. Since $0<\log 2\le1$, we have
+\[
+ (u\log 2)^5\le u^5\log 2\le L,\qquad
+ (49u+30)\log 2\le79u\log 2\le79L^{1/5}.
+\]
+Apply \eqref{eq:rankin}. Any $k$-term progression with $k\ge17$
+contains its first seventeen terms, hence $r_{17}(N)\le r_k(N)$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main}}
+\begin{proof}
+Set $d=\max\{s,1/5\}$ and choose $d<t<1/4$. This open interval exists
+even if $s$ is arbitrarily close to $1/4$. Use \eqref{eq:roth} at this
+single exponent $t$, and write $c=c_t$.
+For all sufficiently large $N$, $L=\log N\ge1$ and
+$cL^{t-d}>79+A$ because $t-d>0$. Consequently
+\[
+ 79L^{1/5}+A L^s\le (79+A)L^d<cL^t.
+\]
+Take $N$ large enough for these inequalities, \eqref{eq:roth} and
+Lemma~\ref{lemma} to hold. Multiplication by the positive common
+factor $\exp(79L^{1/5})$ gives
+\begin{align*}
+  \exp(79L^{1/5})\exp(AL^s) r_3(N)
+    &\le N\exp\!\big(79L^{1/5}+AL^s-cL^t\big)\\
+    &<N\\
+    &\le \exp(79L^{1/5}) r_k(N).
+\end{align*}
+Cancel the factor. Each threshold depends only on $s$, $A$, and the
+chosen input constants, so the same threshold works for every $k\ge17$.
+\end{proof}
+
+\paragraph{Why the exponent gap matters.}
+At $s=1/4$ there is no admissible intermediate $t$. Even a bound of
+the form \eqref{eq:roth} at the endpoint with a single coefficient
+$c_{1/4}>0$ would leave the argument unable to treat every $A>0$.
+Likewise the inclusion of the first seventeen terms works in only one
+direction. It provides no corresponding lower bound for $r_{16}(N)$.
+
+\newpage
+\section{Lean verification and scope}
+\paragraph{Agreement of the extremal functions.}
+The definitions in Formal Conjectures~\cite{fc} use a supremum over finite
+subsets of $[N]$. The Atlas represents subsets of $\{0,\ldots,N-1\}$
+by Boolean masks. For a mask $B$ define
+\[
+ S_B=\{i+1\mid 0\le i<N,\ B(i)=\mathrm{true}\}.
+\]
+Translation preserves size. The inverse on the relevant indices sends
+$S$ to the mask for $i+1\in S$. For $k\ge2$, a difference of zero in
+the set-based progression definition yields at most one point and
+violates the cardinality requirement. A positive difference gives
+$k$ distinct points. Translation in either direction preserves that
+difference. The theorem \code{Extremum.eq\_max} therefore identifies
+the two maxima for every $N$, including $N=0$.
+
+\paragraph{The upper bound.}
+The formal upper bound concerns Mathlib's \code{rothNumberNat}.
+In a set of selected indices, if $x+z=2y$ and $x\ne y$,
+one of $x,z$ is smaller than $y$. Starting at that endpoint produces
+a forbidden positive-step triple. The theorem
+\code{FixedLength.boolean\_three\_le} supplies the precise inequality
+needed to use \eqref{eq:roth}.
+
+\paragraph{Proof obligations.}
+The Lean 4.34.1 development uses the toolchain of the upper-bound
+project. The four relevant definitions from \cite{fc} are reproduced
+locally with attribution. No proof from the reduction tree is imported.
+The real-constant proof in \code{R21.separation} independently uses
+$t=6/25$. The theorem \code{R21.not\_H2} instantiates the local copy
+of \eqref{eq:h} at seventeen. The general comparison is
+\code{R21.scales}. The formal development and this exposition were
+prepared with AI assistance.
+
+\paragraph{Interpretation.}
+A false premise prevents this route from proving the desired conclusion.
+It leaves the conditional implication in R21 logically intact.
+The comparison gives neither a solution of problem 142 nor a claim of
+priority for the input estimates. No statement about the endpoint
+$s=1/4$ follows.
+
+\begin{thebibliography}{5}\raggedright
+\bibitem{problem} T. F. Bloom, \href{https://www.erdosproblems.com/142}{Erd\H{o}s Problems, problem 142}, problem statement and historical references.
+\bibitem{oma} Open Math Agents, \href{https://github.com/lefttosolve2/open-math-agents/blob/bbb6516520f25cab040f7d79443838f3ec29202c/reductions/Erdos142.erdos_142.variants.lower.R21.lean}{Erd\H{o}s 142, lower variant, reduction R21}, premise H2, revision \code{bbb6516520f2}.
+\bibitem{atlas} A. S. Donahue, \href{https://github.com/0thernes/erdos-142-atlas/blob/c13f223ade5830f77e2cb8282fd1bf6fcb3bc5b5/lab/subquarter_bridges/RankinK17Ghost16.lean}{Erd\H{o}s 142 Atlas, length-seventeen construction}, \code{rankin17\_asymptotic}, revision \code{c13f223ade58}.
+\bibitem{r3} c0ldzy17, \href{https://github.com/c0ldzy17/roth-subquarter/blob/cc026e0360d8784eb2946418d7cdb51074fe3eab/R3/CheckedQuarter.lean}{A subquarter upper bound for sets without three-term arithmetic progressions}, \code{R3.CheckedQuarter.all\_subquarter}, revision \code{cc026e0360d8}.
+\bibitem{fc} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/blob/f606af160664c5a10952e9a957b100a1cd45bbeb/FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean}{Arithmetic progressions in additive commutative monoids}, \code{Set.IsAPOfLengthFree.maxCard}, revision \code{f606af160664}.
+\end{thebibliography}
+\end{document}

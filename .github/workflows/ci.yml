@@ -1,0 +1,30 @@
+name: Audit M41 Archive Hygiene, Checksums & Exact Scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify SHA-256 manifest
+        run: sha256sum -c CHECKSUMS.sha256
+
+      - name: Audit Lean sources for zero sorry / admit / native_decide / custom axioms
+        run: |
+          ! grep -rnE "^[[:space:]]*(sorry|admit|axiom |native_decide)\b" orbit-transfer/lean r21-separation/lean raw-count-17/lean
+
+      - name: Set up Python 3.12 & run standalone exact combinatorial scripts
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run orbit-transfer exact scripts
+        run: |
+          python3 orbit-transfer/scripts/words.py
+          python3 orbit-transfer/scripts/increments.py
