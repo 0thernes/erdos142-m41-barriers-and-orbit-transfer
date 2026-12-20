@@ -1,11 +1,12 @@
 cff-version: 1.2.0
+message: "Cite the software with its revision. For mathematical results, also cite the relevant paper and theorem."
+type: software
 title: "Erdos Problem #142: M41 Structural Barriers, R21 Disproof, and Interval Orbit-Transfer Packing"
 authors:
   - family-names: Donahue
     given-names: Alexander Stephen
     orcid: "https://orcid.org/0009-0006-8168-9648"
     affiliation: "Independent Researcher, Spokane, WA, USA"
-    email: "0_0@0thernes.art"
 date-released: 2026-12-18
 license: Apache-2.0
 repository-code: "https://github.com/0thernes/erdos142-m41-barriers-and-orbit-transfer"

@@ -1,4 +1,4 @@
-name: Audit M41 Archive Hygiene, Checksums & Exact Scripts
+name: Verify M41 sources, finite problems, standalone Lean and manuscripts
 
 on:
   push:
@@ -6,25 +6,62 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  audit:
-    runs-on: ubuntu-latest
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Verify SHA-256 manifest
-        run: sha256sum -c CHECKSUMS.sha256
-
-      - name: Audit Lean sources for zero sorry / admit / native_decide / custom axioms
-        run: |
-          ! grep -rnE "^[[:space:]]*(sorry|admit|axiom |native_decide)\b" orbit-transfer/lean r21-separation/lean raw-count-17/lean
-
-      - name: Set up Python 3.12 & run standalone exact combinatorial scripts
-        uses: actions/setup-python@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Run orbit-transfer exact scripts
+      - name: Inventory, links and negative tests
+        run: python -B verify.py
+      - name: Compare progression enumerators and check statement fidelity
+        run: python -B r21-separation/checks.py
+      - name: Test the obstruction and the spacing witness
+        run: python -B orbit-transfer/scripts/span.py
+      - name: Run the original exploratory enumerations
         run: |
-          python3 orbit-transfer/scripts/words.py
-          python3 orbit-transfer/scripts/increments.py
+          python -B orbit-transfer/scripts/words.py
+          python -B orbit-transfer/scripts/increments.py
+      - name: Build and kernel-check Rank17 and CountDoubling
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends elan
+          elan toolchain install leanprover/lean4:v4.35.0
+          python -B replay.py
+
+  manuscripts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build all three papers and reject unresolved references
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends texlive-latex-recommended texlive-fonts-recommended texlive-luatex lmodern poppler-utils
+          for file in orbit-transfer/paper/{Packing,Transfer}.tex r21-separation/paper/R21.tex; do
+            (
+              cd "$(dirname "$file")"
+              paper=$(basename "$file" .tex)
+              mkdir -p build
+              for pass in 1 2 3; do
+                lualatex -no-shell-escape -interaction=nonstopmode -halt-on-error -output-directory=build "$paper.tex"
+              done
+              if grep -Ei 'undefined references|Reference .* undefined|Citation .* undefined|Missing character:|multiply defined' "build/$paper.log"; then
+                exit 1
+              fi
+              for pdf in "$paper.pdf" "build/$paper.pdf"; do
+                pdfinfo "$pdf"
+                pdftotext "$pdf" - | grep -i 'Donahue'
+              done
+            )
+          done
