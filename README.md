@@ -41,6 +41,12 @@ python -B replay.py
 
 The raw-count statement uses a ratio tending to **one** under doubling. Standard regular variation of index one would instead give a ratio tending to **two**. The displayed obstruction is compatible with that second limit. No conclusion about slow variation of $r_3(N)/N$ follows from it.
 
+## Which version to use
+
+Use **v1.0.1** for reproduction. It repairs the R21 checker’s source paths, removes its dependency on unpublished local records, and adds the two-module Lean replay and three manuscript builds described above. The Lean sources, TeX sources and paper PDFs are unchanged from [v1.0.0](https://github.com/0thernes/erdos142-m41-barriers-and-orbit-transfer/releases/tag/v1.0.0).
+
+The earlier overview overstated the doubling obstruction. When citing it, specify the raw count and the excluded limit of one. The checksums in the source tree cover the tracked files. The release attachment `SHA256SUMS` covers just the three downloadable PDFs.
+
 ## Papers and provenance
 
 Run `tectonic Packing.tex` and `tectonic Transfer.tex` from [the orbit paper directory](orbit-transfer/paper/Packing.tex), keeping the two included files alongside Transfer.tex. Run `tectonic R21.tex` from [the R21 paper directory](r21-separation/paper/R21.tex). Typesetting checks establish that the manuscript builds. They do not certify its mathematical arguments.
